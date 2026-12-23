@@ -1,0 +1,413 @@
+<title>The Rat Gatherer Pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Nunito+Sans:wght@400;600;700;800;900&family=Caveat:wght@600;700&display=swap">
+
+<style>
+/* the game's own PAL table, cranked for contrast */
+:root {
+  --paper:     #FAF5EF;
+  --surface:   #FFFDF9;
+  --surface-2: #F2EADE;
+  --ink:       #2B2520;
+  --ink-soft:  #5E5346;
+  --ink-faint: #8B7D6E;
+  --rule:      #E1D4C1;
+
+  --rose:      #C67F92;
+  --rose-text: #9A4059;
+  --rose-wash: #F7E7EB;
+  --sage-wash: #E7EFE3;
+  --sage-text: #4B6B44;
+
+  --band-bg:   #3F5A33;
+  --band-fg:   #F7F3E7;
+  --pop-bg:    #C07086;
+  --pop-fg:    #FFF7F4;
+
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --body: "Nunito Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --hand: "Caveat", "Bradley Hand", cursive;
+
+  --shadow: 0 2px 4px rgba(43,37,32,.05), 0 20px 44px -22px rgba(43,37,32,.34);
+  --shadow-lg: 0 34px 70px -30px rgba(43,37,32,.48);
+  --wide: 1060px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:     #1E1A17;
+    --surface:   #292320;
+    --surface-2: #322B26;
+    --ink:       #F4EADC;
+    --ink-soft:  #BFAF9C;
+    --ink-faint: #8D7E6E;
+    --rule:      #3D352D;
+
+    --rose:      #DDA0AF;
+    --rose-text: #EBB9C4;
+    --rose-wash: #3B2B30;
+    --sage-wash: #29321F;
+    --sage-text: #A9C89D;
+
+    --band-bg:   #2C3D23;
+    --band-fg:   #EAF0DF;
+    --pop-bg:    #D294A4;
+    --pop-fg:    #2A1A20;
+
+    --shadow: 0 2px 4px rgba(12,8,5,.34), 0 20px 44px -22px rgba(12,8,5,.72);
+    --shadow-lg: 0 34px 70px -30px rgba(12,8,5,.80);
+  }
+}
+:root[data-theme="dark"] {
+  --paper:     #1E1A17;
+  --surface:   #292320;
+  --surface-2: #322B26;
+  --ink:       #F4EADC;
+  --ink-soft:  #BFAF9C;
+  --ink-faint: #8D7E6E;
+  --rule:      #3D352D;
+
+  --rose:      #DDA0AF;
+  --rose-text: #EBB9C4;
+  --rose-wash: #3B2B30;
+  --sage-wash: #29321F;
+  --sage-text: #A9C89D;
+
+  --band-bg:   #2C3D23;
+  --band-fg:   #EAF0DF;
+  --pop-bg:    #D294A4;
+  --pop-fg:    #2A1A20;
+
+  --shadow: 0 2px 4px rgba(12,8,5,.34), 0 20px 44px -22px rgba(12,8,5,.72);
+  --shadow-lg: 0 34px 70px -30px rgba(12,8,5,.80);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; height: auto; }
+p { margin: 0; }
+h1, h2 { margin: 0; font-family: var(--display); font-weight: 900;
+         line-height: .98; letter-spacing: -0.035em; text-transform: lowercase;
+         text-wrap: balance; }
+
+:where(a, summary):focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { width: min(100% - 40px, var(--wide)); margin-inline: auto; }
+
+/* -------------------------------------------------------------- bar -- */
+.bar {
+  position: sticky; top: 0; z-index: 40;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--rule);
+}
+.bar-in { display: flex; align-items: center; gap: 14px; padding: 10px 0; }
+.mark { font-family: var(--display); font-weight: 900; font-size: 18px;
+        letter-spacing: -0.03em; margin-right: auto; }
+.mark i { color: var(--rose); font-style: normal; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 900; font-size: 15px;
+  padding: 12px 22px; border-radius: 999px;
+  text-decoration: none; white-space: nowrap;
+  background: var(--pop-bg); color: var(--pop-fg);
+  box-shadow: var(--shadow);
+  transition: transform .15s ease;
+}
+.btn:hover { transform: translateY(-2px) rotate(-.7deg); }
+.btn-sm { font-size: 13.5px; padding: 8px 17px; }
+
+/* ------------------------------------------------------------- hero -- */
+.hero { padding: 52px 0 0; }
+.hero h1 { font-size: clamp(44px, 8.6vw, 94px); max-width: 12ch; }
+.hero h1 em { font-style: normal; color: var(--rose-text); }
+.hero .sub { margin-top: 20px; max-width: 38ch; font-size: clamp(17px, 2vw, 20px); color: var(--ink-soft); }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 24px; }
+.tag { font-family: var(--hand); font-size: 20px; color: var(--ink-faint); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.chip {
+  font-size: 13px; font-weight: 800; padding: 6px 13px; border-radius: 999px;
+  background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--rule);
+}
+
+.shot { margin-top: 30px; border-radius: 14px; overflow: hidden;
+        border: 1px solid var(--rule); box-shadow: var(--shadow-lg); }
+
+/* ------------------------------------------------------------ bands -- */
+.band { padding: 54px 0; }
+.band-2 { background: var(--surface-2); }
+.band-g { background: var(--band-bg); color: var(--band-fg); }
+.band-g h2 { color: var(--band-fg); }
+.band-g .lead { color: color-mix(in srgb, var(--band-fg) 84%, transparent); }
+
+h2 { font-size: clamp(30px, 5vw, 50px); }
+.lead { margin-top: 13px; max-width: 44ch; color: var(--ink-soft); }
+
+/* ------------------------------------------------------------- loop -- */
+.loop { display: grid; gap: 15px; grid-template-columns: 1fr; margin-top: 28px; }
+@media (min-width: 780px) { .loop { grid-template-columns: repeat(3, 1fr); } }
+.step { background: var(--surface); border: 1px solid var(--rule);
+        border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+.step img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; background: var(--surface-2); }
+.step .t { padding: 15px 17px 19px; }
+.step .n { font-family: var(--display); font-weight: 900; font-size: 13px; color: var(--rose-text); }
+.step b { display: block; font-size: 16px; font-weight: 900; margin-top: 2px; }
+.step span.d { display: block; margin-top: 5px; font-size: 14.5px; color: var(--ink-soft); }
+
+/* ------------------------------------------------------------- cast -- */
+.cast { display: grid; gap: 26px; grid-template-columns: 1fr; align-items: center; margin-top: 26px; }
+@media (min-width: 900px) { .cast { grid-template-columns: 1.15fr .85fr; gap: 38px; } }
+.cast img { border-radius: 12px; border: 1px solid color-mix(in srgb, var(--band-fg) 22%, transparent); }
+.names { font-family: var(--display); font-weight: 900; letter-spacing: -0.025em;
+         font-size: clamp(23px, 3vw, 31px); line-height: 1.12; margin-bottom: 13px; }
+.say p + p { margin-top: 13px; }
+
+/* --------------------------------------------------------- hardness -- */
+.hard { display: grid; gap: 26px; grid-template-columns: 1fr; align-items: center; margin-top: 26px; }
+@media (min-width: 880px) { .hard { grid-template-columns: auto 1fr; gap: 44px; } }
+.mx-scroll { overflow-x: auto; }
+.matrix { border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; }
+.matrix th { font-size: 11px; font-weight: 800; color: var(--ink-faint); padding: 0 2px 3px; text-align: center; }
+.matrix th.rh { text-align: right; padding-right: 9px; font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+.cell { width: 26px; height: 24px; border-radius: 5px; text-align: center;
+        font-weight: 900; font-size: 11px; line-height: 24px; }
+.cell.y { background: var(--sage-wash); color: var(--sage-text); }
+.cell.n { background: var(--rose-wash); color: var(--rose-text); }
+tr.up .cell.y { background: color-mix(in srgb, var(--sage-text) 30%, var(--surface-2)); }
+.key { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 13px; font-size: 13px; color: var(--ink-soft); }
+.key i { width: 17px; height: 15px; border-radius: 4px; display: inline-block; font-style: normal;
+         font-size: 10px; font-weight: 900; line-height: 15px; text-align: center; margin-right: 6px; }
+.punch { font-size: 19px; line-height: 1.45; }
+.punch b { font-weight: 900; }
+.punch .hand { font-family: var(--hand); font-size: 21px; color: var(--ink-faint); display: block; margin-top: 13px; }
+
+.lbl-tight { display: none; }
+@media (max-width: 700px) {
+  .lbl-full { display: none; }
+  .lbl-tight { display: inline; }
+  .matrix { border-spacing: 2px; }
+  .matrix th.rh { padding-right: 7px; font-size: 12px; }
+  .matrix th { font-size: 11px; padding: 0 1px 3px; }
+  .cell { width: 21px; height: 22px; line-height: 22px; }
+}
+
+/* ---------------------------------------------------------- honesty -- */
+.real { margin-top: 32px; padding: 21px 23px; border-radius: 14px;
+        background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--rose); }
+.real > b { font-size: 15px; font-weight: 900; }
+.real ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; grid-template-columns: 1fr; }
+@media (min-width: 820px) { .real ul { grid-template-columns: repeat(3, 1fr); gap: 22px; } }
+.real li { font-size: 14.5px; color: var(--ink-soft); }
+.real li b { color: var(--ink); }
+
+/* ----------------------------------------------------------- closer -- */
+.closer { padding: 62px 0 70px; text-align: center; }
+.closer h2 { font-size: clamp(32px, 6vw, 60px); }
+.closer .lead { margin: 13px auto 0; }
+.closer .cta { justify-content: center; }
+
+footer { border-top: 1px solid var(--rule); padding: 24px 0 44px; font-size: 14px; color: var(--ink-soft); }
+.frow { display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: baseline; }
+.frow a { color: var(--rose-text); }
+.frow .sp { margin-left: auto; }
+
+details.notes { margin-top: 18px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); }
+details.notes > summary { cursor: pointer; padding: 13px 18px; font-weight: 900; font-size: 14px;
+                         color: var(--ink); list-style: none; }
+details.notes > summary::-webkit-details-marker { display: none; }
+details.notes > summary::before { content: "▸ "; color: var(--rose); }
+details.notes[open] > summary::before { content: "▾ "; }
+.nb { padding: 2px 18px 20px; }
+.nb ol { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 9px; }
+.nb li { font-size: 14.5px; color: var(--ink-soft); }
+.nb li b { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .001ms !important; } }
+</style>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <span class="mark">Rat Gatherer<i>.</i></span>
+    <a class="btn btn-sm" href="https://claude.ai/code/artifact/cfb129b5-8d99-42ef-9d2c-8fb1f45e440f" target="_blank" rel="noopener">play →</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>everyone here is a <em>real rat</em> except you</h1>
+    <p class="sub">They want cheese. Very specific cheese. You get one basket, a
+      whole yard to cross, and about 20 seconds before somebody gets upset.</p>
+
+    <div class="cta">
+      <a class="btn" href="https://claude.ai/code/artifact/cfb129b5-8d99-42ef-9d2c-8fb1f45e440f" target="_blank" rel="noopener">play it now →</a>
+      <span class="tag">day 1 takes 45 seconds</span>
+    </div>
+
+    <div class="chips">
+      <span class="chip">23 rats</span>
+      <span class="chip">8 cheeses</span>
+      <span class="chip">no download</span>
+      <span class="chip">yes those are real photos</span>
+    </div>
+
+    <div class="shot"><img src="{{IMG:02-yard-busy}}" width="1600" height="1000"
+      alt="The yard on day six: photographed rats sitting on grass with cheese-request bubbles above them, colour-coded cheese tables down both sides, and a small hand-drawn rat in the middle carrying a wedge of brie."></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>the whole game, basically</h2>
+    <p class="lead">No interact button. No menus. You walk into things.</p>
+
+    <div class="loop">
+      <div class="step">
+        <img src="{{IMG:c-tables}}" width="480" height="480" alt="A cheddar wedge on an orange table and a gouda on a red table, each labelled.">
+        <div class="t"><span class="n">01</span><b>walk into a table</b>
+          <span class="d">You get one cheese. Not two. Come back if you want another.</span></div>
+      </div>
+      <div class="step">
+        <img src="{{IMG:c-bubble}}" width="260" height="210" alt="A bubble above a rat showing swiss cheese, ringed in gold with an arc draining around it.">
+        <div class="t"><span class="n">02</span><b>read the bubble</b>
+          <span class="d">Colour = which cheese. The shrinking ring = how mad they're getting.</span></div>
+      </div>
+      <div class="step">
+        <img src="{{IMG:c-player}}" width="400" height="410" alt="The hand-drawn player rat balancing a wedge of brie on its head inside a rose-coloured ring.">
+        <div class="t"><span class="n">03</span><b>walk into the rat</b>
+          <span class="d">Right cheese: they pay and drop litter. Wrong cheese: they tell you.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band-g">
+  <div class="wrap">
+    <h2>the rats are somebody's actual pets</h2>
+    <p class="lead">23 phone photos. Half of them have a hand or a tomato or a
+      graduation cap in shot. Cutting those out deletes half the rat, so we left them.</p>
+
+    <div class="cast">
+      <img src="{{IMG:05-scrapbook}}" width="1600" height="1000"
+        alt="The scrapbook page: nineteen of twenty-three rats collected as taped cards with names, rarity chips and visit counts, four slots still empty.">
+      <div class="say">
+        <p class="names">Tomato.<br>Chef Gruyère.<br>The Graduates.</p>
+        <p>The three we couldn't clean up became the Legendary tier and got named
+          after whatever was in the photo with them.</p>
+        <p>Serve a rat once and it's yours. That's the scrapbook.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band-2">
+  <div class="wrap">
+    <h2>it's harder than it looks</h2>
+    <p class="lead">A bot played it 6 times. Same movement code, same keyboard, no cheating.</p>
+
+    <div class="hard">
+      <div class="mx-scroll">
+        <table class="matrix">
+          <tr>
+            <th class="rh">day</th>
+            <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th>
+            <th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th>
+          </tr>
+          <tr><th class="rh"><span class="lbl-full">broke</span><span class="lbl-tight">🚫</span></th>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell n">✕</td><td class="cell n">✕</td></tr>
+          <tr><th class="rh"><span class="lbl-full">broke</span><span class="lbl-tight">🚫</span></th>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell n">✕</td><td class="cell n">✕</td></tr>
+          <tr><th class="rh"><span class="lbl-full">broke</span><span class="lbl-tight">🚫</span></th>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell n">✕</td></tr>
+          <tr><th class="rh"><span class="lbl-full">broke</span><span class="lbl-tight">🚫</span></th>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell n">✕</td></tr>
+          <tr><th class="rh"><span class="lbl-full">broke</span><span class="lbl-tight">🚫</span></th>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell n">✕</td><td class="cell n">✕</td></tr>
+          <tr class="up"><th class="rh"><span class="lbl-full">upgraded</span><span class="lbl-tight">💰</span></th>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td>
+            <td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td><td class="cell y">✓</td></tr>
+        </table>
+        <div class="key">
+          <span><i class="cell y">✓</i>survived the day</span>
+          <span><i class="cell n">✕</i>three rats left angry</span>
+        </div>
+      </div>
+
+      <div class="punch">
+        <p><b>Days 1–5 never killed it.</b> Days 9–12 killed it every single time
+          it refused to spend its Crumbs. Spend them and it clears all twelve.</p>
+        <span class="hand">so the upgrades aren't decoration, they're the wall</span>
+      </div>
+    </div>
+
+    <div class="real">
+      <b>stuff we already know</b>
+      <ul>
+        <li><b>No save.</b> Close the tab, lose the yard.</li>
+        <li><b>Some rats are enormous.</b> A face close-up and a whole body render the same size.</li>
+        <li><b>Poppy and Pip are the same rat.</b> Two nearly identical photos. Our bad.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="closer">
+  <div class="wrap">
+    <h2>the lights come on around day nine</h2>
+    <p class="lead">Longer days. Angrier rats. Cheeses you've never seen before.</p>
+    <div class="cta">
+      <a class="btn" href="https://claude.ai/code/artifact/cfb129b5-8d99-42ef-9d2c-8fb1f45e440f" target="_blank" rel="noopener">go feed them →</a>
+    </div>
+    <div class="shot"><img src="{{IMG:03-yard-dusk}}" width="1600" height="1000"
+      alt="The yard at dusk on day nine: purple sky, string lights lit above the fence, five photographed rats waiting and the drawn player rat carrying two cheeses."></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="frow">
+      <span>WASD to move · Shift to dash · B for the scrapbook</span>
+      <span class="sp"><a href="https://claude.ai/code/artifact/cfb129b5-8d99-42ef-9d2c-8fb1f45e440f" target="_blank" rel="noopener">open the game</a></span>
+    </div>
+
+    <details class="notes">
+      <summary>saying this out loud? 90-second version</summary>
+      <div class="nb">
+        <ol>
+          <li><b>Open the game first.</b> Let day one run behind you while you talk.</li>
+          <li><b>Hook.</b> "Every rat in this yard is a photo of somebody's real pet.
+            I'm the doodle."</li>
+          <li><b>The decision worth telling.</b> "The photos are all different sizes and
+            I couldn't fix that. So the scrapbook mounts every one in the same card —
+            and I pulled those cards back out of the yard, because a lawn full of frames
+            looks like a pinboard, not a place."</li>
+          <li><b>Why it's fair.</b> "I didn't guess the difficulty, a bot played it.
+            Days 1–5 never fail. Days 9–12 always do if you don't buy upgrades."</li>
+          <li><b>Land it.</b> "One file, nothing to install. Go play it."</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+</footer>

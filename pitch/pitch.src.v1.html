@@ -1,0 +1,954 @@
+<title>The Rat Gatherer Pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&family=Caveat:wght@600;700&display=swap">
+
+<style>
+/* ============================================================== tokens ==
+   The palette is the game's own PAL table (game.js:20-33). The page and the
+   build are meant to read as one object.                                  */
+:root {
+  --paper:      #FAF5EF;
+  --surface:    #FFFDF9;
+  --surface-2:  #F3ECE1;
+  --ink:        #332C26;
+  --ink-soft:   #635749;
+  --ink-faint:  #8E8071;
+  --rule:       #E2D6C4;
+  --rule-soft:  #EFE6D8;
+
+  --rose:       #C67F92;   /* the player's ring — the page accent */
+  --rose-text:  #9E4560;
+  --rose-wash:  #F6E9EC;
+  --sage:       #7E9B77;
+  --sage-text:  #4F6E48;
+  --sage-wash:  #EAF0E6;
+  --gold:       #E4B45C;
+  --gold-text:  #8A6414;
+  --gold-wash:  #F8EEDA;
+  --lilac:      #9787B4;
+  --lilac-text: #6A5A88;
+  /* the deep-green band is its own surface: a background AND the ink that sits
+     on it, so neither can be flipped independently by a theme */
+  --band-bg:    #46603A;
+  --band-fg:    #F6F2E6;
+
+  --shadow-sm: 0 1px 2px rgba(51,44,38,.06), 0 4px 14px -6px rgba(51,44,38,.14);
+  --shadow-md: 0 2px 4px rgba(51,44,38,.05), 0 18px 40px -20px rgba(51,44,38,.30);
+  --shadow-lg: 0 30px 70px -32px rgba(51,44,38,.45);
+
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --body: "Nunito Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --hand: "Caveat", "Bradley Hand", cursive;
+
+  --measure: 63ch;
+  --wide: 1120px;
+}
+
+/* dusk — the game's own day-end sky, not an inversion */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:      #1F1B18;
+    --surface:    #2A2420;
+    --surface-2:  #332C26;
+    --ink:        #F2E8DA;
+    --ink-soft:   #BCAC99;
+    --ink-faint:  #8B7C6C;
+    --rule:       #3E362E;
+    --rule-soft:  #332C25;
+
+    --rose:       #DDA0AF;
+    --rose-text:  #E7B4C0;
+    --rose-wash:  #3A2B2F;
+    --sage:       #9EBB95;
+    --sage-text:  #A8C79E;
+    --sage-wash:  #2A3226;
+    --gold:       #E9C27B;
+    --gold-text:  #EBC786;
+    --gold-wash:  #3A3122;
+    --lilac:      #B4A5CE;
+    --lilac-text: #C0B2D6;
+    --band-bg:    #2F4126;
+    --band-fg:    #E9EFDE;
+
+    --shadow-sm: 0 1px 2px rgba(18,13,9,.34), 0 4px 14px -6px rgba(18,13,9,.58);
+    --shadow-md: 0 2px 4px rgba(18,13,9,.28), 0 18px 40px -20px rgba(18,13,9,.72);
+    --shadow-lg: 0 30px 70px -30px rgba(18,13,9,.82);
+  }
+}
+:root[data-theme="dark"] {
+  --paper:      #1F1B18;
+  --surface:    #2A2420;
+  --surface-2:  #332C26;
+  --ink:        #F2E8DA;
+  --ink-soft:   #BCAC99;
+  --ink-faint:  #8B7C6C;
+  --rule:       #3E362E;
+  --rule-soft:  #332C25;
+
+  --rose:       #DDA0AF;
+  --rose-text:  #E7B4C0;
+  --rose-wash:  #3A2B2F;
+  --sage:       #9EBB95;
+  --sage-text:  #A8C79E;
+  --sage-wash:  #2A3226;
+  --gold:       #E9C27B;
+  --gold-text:  #EBC786;
+  --gold-wash:  #3A3122;
+  --lilac:      #B4A5CE;
+  --lilac-text: #C0B2D6;
+  --band-bg:    #2F4126;
+  --band-fg:    #E9EFDE;
+
+  --shadow-sm: 0 1px 2px rgba(18,13,9,.34), 0 4px 14px -6px rgba(18,13,9,.58);
+  --shadow-md: 0 2px 4px rgba(18,13,9,.28), 0 18px 40px -20px rgba(18,13,9,.72);
+  --shadow-lg: 0 30px 70px -30px rgba(18,13,9,.82);
+}
+
+/* ============================================================== base == */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+
+a { color: var(--rose-text); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+:where(a, button, summary):focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.1;
+  text-wrap: balance;
+  margin: 0;
+  letter-spacing: -0.012em;
+}
+
+p { margin: 0; }
+
+.wrap { width: min(100% - 44px, var(--wide)); margin-inline: auto; }
+.prose { max-width: var(--measure); }
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0;
+}
+
+.hand {
+  font-family: var(--hand);
+  font-size: 21px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+/* ========================================================== top bar == */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.topbar-in {
+  display: flex; align-items: center; gap: 16px;
+  padding: 11px 0;
+}
+.mark {
+  font-family: var(--display);
+  font-weight: 700; font-size: 18px;
+  letter-spacing: -0.02em;
+  margin-right: auto;
+}
+.mark .dot { color: var(--rose); }
+.topbar .meta {
+  font-size: 13px; color: var(--ink-faint);
+  display: none;
+}
+@media (min-width: 720px) { .topbar .meta { display: block; } }
+
+/* =========================================================== buttons == */
+.btn {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-family: var(--body);
+  font-size: 15px; font-weight: 800;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--rose);
+  color: #FFF8F3;
+  box-shadow: var(--shadow-sm);
+}
+:root[data-theme="dark"] .btn-primary { color: #2A1D22; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .btn-primary { color: #2A1D22; }
+}
+.btn-primary:hover { transform: translateY(-1.5px); box-shadow: var(--shadow-md); }
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--rule);
+}
+.btn-ghost:hover { border-color: var(--ink-faint); transform: translateY(-1.5px); }
+.btn-sm { font-size: 13.5px; padding: 8px 16px; }
+.btn .arr { font-size: 15px; line-height: 1; }
+
+/* ============================================================== hero == */
+.hero { padding: 60px 0 0; position: relative; overflow: hidden; }
+.hero::before {
+  content: "";
+  position: absolute; inset: 0 0 auto 0; height: 420px;
+  background: radial-gradient(120% 80% at 50% 0%,
+              color-mix(in srgb, var(--gold) 16%, transparent) 0%, transparent 68%);
+  pointer-events: none;
+}
+.hero-in { position: relative; }
+.hero h1 {
+  font-size: clamp(38px, 6.4vw, 68px);
+  max-width: 17ch;
+  margin: 14px 0 0;
+}
+.hero .lede {
+  font-size: clamp(18px, 2.1vw, 21px);
+  color: var(--ink-soft);
+  max-width: 48ch;
+  margin-top: 18px;
+}
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 28px; }
+.hero-note { font-family: var(--hand); font-size: 19px; color: var(--ink-faint); }
+
+.shot {
+  margin-top: 40px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--rule);
+  background: var(--surface-2);
+}
+
+/* fact strip */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  margin-top: 40px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+}
+@media (min-width: 780px) { .facts { grid-template-columns: repeat(4, 1fr); } }
+.fact { background: var(--surface); padding: 20px 22px; }
+.fact b {
+  display: block;
+  font-family: var(--display);
+  font-size: 30px; font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.fact span { display: block; margin-top: 7px; font-size: 13.5px; color: var(--ink-soft); }
+
+/* =========================================================== sections == */
+.band { padding: 76px 0; }
+.band[id] { scroll-margin-top: 72px; }   /* the sticky bar must not cover the heading */
+.band-alt { background: var(--surface-2); }
+.band-ink {
+  background: var(--band-bg);
+  color: var(--band-fg);
+}
+.band-ink h2, .band-ink .fact b { color: var(--band-fg); }
+.band-ink .eyebrow { color: color-mix(in srgb, var(--band-fg) 64%, transparent); }
+.band-ink p { color: color-mix(in srgb, var(--band-fg) 88%, transparent); }
+
+.sec-head { margin-bottom: 34px; }
+.sec-head h2 { font-size: clamp(27px, 3.4vw, 38px); margin-top: 10px; }
+.sec-head p { color: var(--ink-soft); margin-top: 14px; max-width: var(--measure); }
+.band-ink .sec-head p { color: color-mix(in srgb, var(--band-fg) 86%, transparent); }
+
+/* ======================================================= the loop (3) == */
+.loop { display: grid; gap: 22px; grid-template-columns: 1fr; }
+@media (min-width: 820px) { .loop { grid-template-columns: repeat(3, 1fr); } }
+.step {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column;
+}
+.step figure { margin: 0; background: var(--surface-2); }
+.step img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center; }
+.step .body { padding: 18px 20px 22px; }
+.step h3 { font-size: 19px; }
+.step p { font-size: 15px; color: var(--ink-soft); margin-top: 8px; }
+.step .key {
+  display: inline-block; margin-bottom: 10px;
+  font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--rose-text); background: var(--rose-wash);
+  padding: 4px 10px; border-radius: 999px;
+}
+
+/* ==================================================== constraint table == */
+.inversions {
+  display: grid; gap: 1px;
+  background: color-mix(in srgb, var(--band-fg) 24%, transparent);
+  border: 1px solid color-mix(in srgb, var(--band-fg) 24%, transparent);
+  border-radius: 14px; overflow: hidden;
+}
+.inv {
+  display: grid; gap: 4px 26px;
+  grid-template-columns: 1fr;
+  padding: 18px 22px;
+  background: var(--band-bg);
+}
+@media (min-width: 760px) {
+  .inv { grid-template-columns: 1fr auto 1fr; align-items: baseline; }
+}
+.inv .was { color: color-mix(in srgb, var(--band-fg) 74%, transparent); font-size: 15.5px; }
+@media (min-width: 760px) { .inv .was { text-align: right; } }
+.inv .arrow { color: color-mix(in srgb, var(--band-fg) 48%, transparent); font-weight: 800; display: none; }
+@media (min-width: 760px) { .inv .arrow { display: block; } }
+.inv .now { font-weight: 700; font-size: 15.5px; color: var(--band-fg); }
+
+/* ========================================================== decisions == */
+.decisions { display: flex; flex-direction: column; gap: 26px; }
+.dec {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+@media (min-width: 900px) {
+  .dec { grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .dec.flip .dec-art { order: 2; }
+}
+.dec-art {
+  background: var(--surface-2);
+  display: flex; align-items: center; justify-content: center;
+  padding: 26px;
+  border-bottom: 1px solid var(--rule);
+}
+@media (min-width: 900px) {
+  .dec-art { border-bottom: none; border-right: 1px solid var(--rule); }
+  .dec.flip .dec-art { border-right: none; border-left: 1px solid var(--rule); }
+}
+.dec-art img {
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+  max-height: 320px;
+  width: auto;
+}
+.dec-body { padding: 30px 32px 32px; display: flex; flex-direction: column; gap: 14px; }
+.dec-body h3 { font-size: clamp(21px, 2.4vw, 26px); }
+.dec-body p { font-size: 15.5px; color: var(--ink-soft); }
+.dec-body p strong { color: var(--ink); font-weight: 700; }
+.dec-tag {
+  font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.cost {
+  margin-top: 4px;
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: var(--gold-wash);
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+.cost b { color: var(--gold-text); font-weight: 800; }
+
+/* ============================================================== data == */
+.data-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+}
+.matrix-scroll { overflow-x: auto; padding-bottom: 4px; }
+.matrix {
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.matrix th {
+  font-weight: 700; font-size: 12px;
+  color: var(--ink-faint);
+  padding: 0 4px 4px;
+  text-align: center;
+}
+.matrix th.row-h {
+  text-align: right; padding-right: 12px;
+  color: var(--ink-soft); white-space: nowrap; font-size: 12.5px;
+}
+.cell {
+  width: 30px; height: 26px;
+  border-radius: 5px;
+  text-align: center;
+  font-weight: 800; font-size: 12px;
+  line-height: 26px;
+}
+.cell.pass { background: var(--sage-wash); color: var(--sage-text); }
+.cell.fail { background: var(--rose-wash); color: var(--rose-text); }
+.matrix tr.upg .cell.pass { background: color-mix(in srgb, var(--sage) 34%, var(--surface)); }
+.lbl-tight { display: none; }
+@media (max-width: 660px) {
+  .lbl-full { display: none; }
+  .lbl-tight { display: inline; }
+  .data-card { padding: 18px 16px; }
+  .matrix { border-spacing: 2px; }
+  .matrix th.row-h { padding-right: 7px; font-size: 12px; }
+  .matrix th { font-size: 11px; padding: 0 1px 4px; }
+  .cell { width: 20px; height: 22px; line-height: 22px; font-size: 11px; border-radius: 4px; }
+}
+
+.legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 18px; font-size: 13.5px; color: var(--ink-soft); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.chip { width: 18px; height: 16px; border-radius: 4px; display: inline-block; font-size: 10px; font-weight: 800; text-align: center; line-height: 16px; }
+
+.readout { display: grid; gap: 14px; margin-top: 26px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .readout { grid-template-columns: repeat(3, 1fr); } }
+.read {
+  padding: 16px 18px; border-radius: 11px;
+  background: var(--surface-2); border: 1px solid var(--rule);
+}
+.read b { display: block; font-size: 14.5px; color: var(--ink); }
+.read span { display: block; margin-top: 5px; font-size: 13.5px; color: var(--ink-soft); }
+
+/* ============================================================= craft == */
+.craft { display: grid; gap: 20px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .craft { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1040px) { .craft { grid-template-columns: repeat(3, 1fr); } }
+.craft-item {
+  padding: 22px;
+  border-radius: 13px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+.craft-item h3 { font-size: 17px; }
+.craft-item p { margin-top: 9px; font-size: 14.5px; color: var(--ink-soft); }
+
+.gaps {
+  margin-top: 30px;
+  padding: 26px 30px 28px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--rose);
+}
+.gaps h3 { font-size: 19px; }
+.gaps ul {
+  margin: 16px 0 0; padding: 0; list-style: none;
+  display: grid; gap: 13px; grid-template-columns: 1fr;
+}
+@media (min-width: 900px) { .gaps ul { grid-template-columns: repeat(3, 1fr); gap: 26px; } }
+.gaps li { font-size: 14.5px; color: var(--ink-soft); }
+.gaps li b { color: var(--ink); display: block; }
+.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  padding: 1px 6px; border-radius: 5px;
+  color: var(--ink);
+}
+
+/* ============================================================ closer == */
+.closer { padding: 84px 0 90px; text-align: center; }
+.closer h2 { font-size: clamp(30px, 4.6vw, 48px); }
+.closer p { color: var(--ink-soft); margin: 16px auto 0; max-width: 46ch; }
+.closer .hero-cta { justify-content: center; }
+.closer .shot { margin-top: 46px; }
+
+/* ============================================================ footer == */
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 34px 0 60px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.foot-row { display: flex; flex-wrap: wrap; gap: 16px 30px; align-items: baseline; }
+.foot-row .spacer { margin-left: auto; }
+
+details.notes {
+  margin-top: 26px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+details.notes > summary {
+  cursor: pointer;
+  padding: 14px 20px;
+  font-weight: 800; font-size: 14.5px;
+  color: var(--ink);
+  list-style: none;
+}
+details.notes > summary::-webkit-details-marker { display: none; }
+details.notes > summary::before { content: "▸ "; color: var(--rose); }
+details.notes[open] > summary::before { content: "▾ "; }
+.notes-body { padding: 4px 20px 22px; border-top: 1px solid var(--rule-soft); }
+.notes-body ol { margin: 16px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 13px; }
+.notes-body li { font-size: 14.5px; color: var(--ink-soft); }
+.notes-body li b { color: var(--ink); }
+.notes-body .beat { font-family: var(--hand); font-size: 17px; color: var(--rose-text); }
+
+/* reveal */
+.rise { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+.rise.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rise { opacity: 1; transform: none; transition: none; }
+  * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+</style>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="mark">Rat Gatherer<span class="dot">.</span></div>
+    <div class="meta">A backyard serving game · plays in the browser</div>
+    <a class="btn btn-primary btn-sm" href="https://claude.ai/code/artifact/cfb129b5-8d99-42ef-9d2c-8fb1f45e440f" target="_blank" rel="noopener">Play it <span class="arr">→</span></a>
+  </div>
+</header>
+
+<!-- ==================================================== hero ========== -->
+<section class="hero">
+  <div class="wrap hero-in">
+    <p class="eyebrow">Browser game · one file · no install</p>
+    <h1>Twenty-three real rats want cheese. You're the drawn one.</h1>
+    <p class="lede">You keep the yard. Every guest is a photograph of somebody's
+      actual pet rat — still holding the tomato, the chef's spoon, the graduation
+      cap — and each one wants a specific cheese before its patience runs out.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="https://claude.ai/code/artifact/cfb129b5-8d99-42ef-9d2c-8fb1f45e440f" target="_blank" rel="noopener">Play in your browser <span class="arr">→</span></a>
+      <a class="btn btn-ghost" href="#decisions">The decisions behind it</a>
+      <span class="hero-note">day one takes 45 seconds</span>
+    </div>
+
+    <div class="shot rise"><img src="{{IMG:02-yard-busy}}" width="1600" height="1000"
+      alt="The yard on day six: four photographed rats sit on the grass with cheese-request bubbles above them, colour-coded pantry tables line both sides, and a small hand-drawn rat stands in the middle carrying a wedge of brie."></div>
+
+    <div class="facts">
+      <div class="fact"><b>23</b><span>guests, every one a real photograph — props and all</span></div>
+      <div class="fact"><b>3</b><span>Legendary rats, named for the props that couldn't be cut out</span></div>
+      <div class="fact"><b>12</b><span>days, hand-tuned one row at a time rather than by formula</span></div>
+      <div class="fact"><b>0</b><span>dependencies — one HTML file, opens straight off disk</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================== the loop ====== -->
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Thirty seconds</p>
+      <h2>The whole game, in three moves</h2>
+      <p>There is no interact button. Everything is walking — because movement is
+        the thing that has to feel good, so movement is the only verb.</p>
+    </div>
+
+    <div class="loop">
+      <div class="step rise">
+        <figure><img src="{{IMG:c-tables}}" width="480" height="480" alt="Two pantry tables on the grass: a cheddar wedge on an orange table top, a gouda on a red one, each labelled."></figure>
+        <div class="body">
+          <span class="key">Take</span>
+          <h3>Walk into a table</h3>
+          <p>You get exactly one cheese. Step away and come back for another —
+            a pantry never silently fills your basket while you stand on it.</p>
+        </div>
+      </div>
+      <div class="step rise">
+        <figure><img src="{{IMG:c-bubble}}" width="260" height="210" alt="A speech bubble above a rat showing a photo of swiss cheese, ringed in gold, with a partial arc drawn around it."></figure>
+        <div class="body">
+          <span class="key">Read</span>
+          <h3>Match the colour, not the photo</h3>
+          <p>Every guest wants one specific cheese. The ring around the bubble is
+            that cheese's colour; the arc draining around it is their patience.</p>
+        </div>
+      </div>
+      <div class="step rise">
+        <figure><img src="{{IMG:c-player}}" width="400" height="410" alt="The hand-drawn player rat balancing a wedge of brie on its head, standing inside a rose-coloured ring on the grass."></figure>
+        <div class="body">
+          <span class="key">Serve</span>
+          <h3>Walk into the rat</h3>
+          <p>Right cheese and they eat, pay, and leave a tip on the grass. Wrong
+            cheese and they tell you so. Three unhappy guests ends the day.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================= the inversion ==== -->
+<section class="band band-ink">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">The idea</p>
+      <h2>Every constraint became a feature.</h2>
+      <p>The starting material was a folder of twenty-three phone photos of pet
+        rats — every one lit differently, framed differently, half of them with a
+        hand or a tomato or a graduation cap in shot — and a design document
+        describing a game with no controls. Each of those is a problem you can
+        spend a month failing to fix. Every one of them ended up in the game
+        instead.</p>
+    </div>
+
+    <div class="inversions">
+      <div class="inv"><span class="was">Photos can't be made to look hand-drawn</span><span class="arrow">→</span><span class="now">You are the drawn one. The photos are guests.</span></div>
+      <div class="inv"><span class="was">The props couldn't be cut out of the photos</span><span class="arrow">→</span><span class="now">The tomato, the chef's hat and the graduates became the Legendary tier</span></div>
+      <div class="inv"><span class="was">Twenty-three crops that won't scale to a common size</span><span class="arrow">→</span><span class="now">A constant taped card frames them — in the scrapbook, where a uniform mount belongs</span></div>
+      <div class="inv"><span class="was">Photographed cheeses are unreadable at bubble size</span><span class="arrow">→</span><span class="now">Colour carries the order; the photo is decoration</span></div>
+      <div class="inv"><span class="was">An ambient game can't be judged on mechanics</span><span class="arrow">→</span><span class="now">Keep the world, replace the loop, and leave the original doc in the repo</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================== decisions ===== -->
+<section class="band" id="decisions">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">The decisions</p>
+      <h2>Five calls, and what each one cost</h2>
+      <p>Every one of these is a place where the obvious answer was tried and
+        thrown away. The interesting part is always the second half.</p>
+    </div>
+
+    <div class="decisions">
+
+      <article class="dec rise">
+        <div class="dec-art"><img src="{{IMG:09-day1}}" width="1600" height="1000" alt="Day one of the game: two rats waiting, one cheddar table, and a hint reading 'Walk into a cheese table to pick it up'."></div>
+        <div class="dec-body">
+          <span class="dec-tag">01 · The premise</span>
+          <h3>We threw out our own design document.</h3>
+          <p>The original doc specified a cozy idler in the Neko&nbsp;Atsume mould:
+            <em>"the player never controls a character… no fail state, no timer
+            pressure."</em> Lovely to look at. But a game with nothing to control
+            and no difficulty to calibrate scores near zero on two of the three
+            things being judged.</p>
+          <p><strong>So the world stayed and the loop was replaced.</strong> Same
+            premise, same palette, same scrapbook — with an actual moment-to-moment
+            game underneath. Offline progression, the camera mode and two-thirds of
+            the shop were cut outright.</p>
+          <div class="cost"><b>What it cost:</b> the original document is still
+            sitting in the repository, unedited, next to a README that explains
+            exactly where the build disagrees with it.</div>
+        </div>
+      </article>
+
+      <article class="dec flip rise">
+        <div class="dec-art"><img src="{{IMG:c-player}}" width="400" height="410" alt="Close-up of the hand-drawn player rat standing in its rose ring."></div>
+        <div class="dec-body">
+          <span class="dec-tag">02 · The art direction</span>
+          <h3>The style clash became the story.</h3>
+          <p>Twenty-three photographs will never look hand-drawn, and redrawing
+            them all was never in budget. But the source folder held one drawing
+            among the photos — a single PNG among twenty-three phone snaps.</p>
+          <p><strong>That drawing became the player.</strong> You are the rat who
+            lives in the yard; everyone who visits is a photograph. The clash isn't
+            hidden any more, it's the premise — and it cost nothing to build.</p>
+          <div class="cost"><b>What it cost:</b> "you're the drawn one" stops
+            working the moment two of the guests turn out to be drawings too. Hence
+            the rose ring under your feet — a second, independent cue.</div>
+        </div>
+      </article>
+
+      <article class="dec rise">
+        <div class="dec-art"><img src="{{IMG:c-cards}}" width="1142" height="510" alt="Six scrapbook cards in a grid, each a photographed rat mounted at the same size on a taped paper card with a rarity chip and a visit count."></div>
+        <div class="dec-body">
+          <span class="dec-tag">03 · The framing problem</span>
+          <h3>A constant card fixed the crops — then had to leave the yard.</h3>
+          <p>The photos range from a tight face crop to a full body with tail, so
+            one scale rule makes a head look enormous beside a body. Mounting every
+            rat in a fixed-size taped card normalises all twenty-three
+            <em>without rescaling a single file</em>, and turns hard-cut photo edges
+            into a deliberate look.</p>
+          <p><strong>It worked, and it was still wrong.</strong> In the yard, a lawn
+            full of framed cards read as a pinboard rather than a place. So guests
+            now dine unframed, and the card was kept for the scrapbook — where a
+            uniform mount is exactly right.</p>
+          <div class="cost"><b>What it cost:</b> the yard falls back to a blunter
+            fix — one render height for every guest, with a width cap applied when
+            the art is packed, so a body-and-tail photo can't span the lawn.</div>
+        </div>
+      </article>
+
+      <article class="dec flip rise">
+        <div class="dec-art"><img src="{{IMG:c-tables}}" width="480" height="480" alt="An orange cheddar table and a red gouda table on the grass, with a purple-ringed brie request bubble nearby."></div>
+        <div class="dec-body">
+          <span class="dec-tag">04 · Legibility</span>
+          <h3>Cheddar, Swiss, Gouda and Parmesan are all yellow wedges.</h3>
+          <p>At the size of a request bubble, a photograph of cheese carries no
+            information at all. Labelling every bubble with text would be slow to
+            read and hopeless with six guests waiting at once, and redrawing the
+            cheeses was off the table.</p>
+          <p><strong>So each cheese owns a colour</strong> — one that tints both its
+            pantry table and the rim of every bubble asking for it. Matching an
+            order became a colour match instead of a photo squint.</p>
+          <div class="cost"><b>What it cost:</b> the colours are deliberately not
+            the food's real colour. Gouda is red, Brie is purple, Blue is blue —
+            spread for separability, not accuracy.</div>
+        </div>
+      </article>
+
+      <article class="dec rise">
+        <div class="dec-art"><img src="{{IMG:05-scrapbook}}" width="1600" height="1000" alt="The scrapbook page: nineteen of twenty-three rats collected as taped cards with names, rarity chips and visit counts; four slots still show dashed 'not met yet' placeholders."></div>
+        <div class="dec-body">
+          <span class="dec-tag">05 · The rule that made the rarest rats</span>
+          <h3>Nothing may be removed from a rat.</h3>
+          <p>A rat holding a tomato <em>is</em> that rat. So the art pipeline was
+            given two opposite rules: cheese and rubbish get cut out cleanly, while
+            rats may be recoloured but never edited — no background remover ever
+            touches one, because the tomato is its own island of pixels and any
+            automatic cleanup would silently delete it.</p>
+          <p><strong>Then the un-removable props became the content.</strong> Tomato,
+            Chef&nbsp;Gruyère and The&nbsp;Graduates are the three Legendary guests —
+            named for the very things that couldn't be cut out, sharing the rarest
+            cheese and the biggest payout.</p>
+          <div class="cost"><b>What it cost:</b> one piece of rubbish turned out to
+            be a watermarked stock comp. It's blocked in the pipeline by name rather
+            than cleaned up, and the economy was re-tuned around five tip items
+            instead of seven.</div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== difficulty === -->
+<section class="band band-alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Challenging but fair</p>
+      <h2>We didn't guess at the difficulty. We measured it.</h2>
+      <p>A greedy bot plays the game through the <em>real</em> movement code and the
+        <em>real</em> keyboard path — not a spreadsheet model — so the numbers below
+        describe what a player can actually reach, not what the maths implies.</p>
+    </div>
+
+    <div class="data-card">
+      <div class="matrix-scroll">
+        <table class="matrix">
+          <caption class="eyebrow" style="text-align:left;padding-bottom:14px;color:var(--ink-faint)">One run of the harness, transcribed exactly — trials 1–5 never upgrade, "Upg" spends its Crumbs</caption>
+          <thead>
+            <tr>
+              <th class="row-h" scope="col"><span class="lbl-full">Run</span><span class="lbl-tight">#</span></th>
+              <th scope="col">1</th><th scope="col">2</th><th scope="col">3</th>
+              <th scope="col">4</th><th scope="col">5</th><th scope="col">6</th>
+              <th scope="col">7</th><th scope="col">8</th><th scope="col">9</th>
+              <th scope="col">10</th><th scope="col">11</th><th scope="col">12</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th class="row-h" scope="row"><span class="lbl-full">No upgrades · 1</span><span class="lbl-tight">1</span></th>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell fail">✕</td><td class="cell fail">✕</td>
+            </tr>
+            <tr>
+              <th class="row-h" scope="row"><span class="lbl-full">No upgrades · 2</span><span class="lbl-tight">2</span></th>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell fail">✕</td><td class="cell fail">✕</td>
+            </tr>
+            <tr>
+              <th class="row-h" scope="row"><span class="lbl-full">No upgrades · 3</span><span class="lbl-tight">3</span></th>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell fail">✕</td>
+            </tr>
+            <tr>
+              <th class="row-h" scope="row"><span class="lbl-full">No upgrades · 4</span><span class="lbl-tight">4</span></th>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell fail">✕</td>
+            </tr>
+            <tr>
+              <th class="row-h" scope="row"><span class="lbl-full">No upgrades · 5</span><span class="lbl-tight">5</span></th>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell fail">✕</td><td class="cell fail">✕</td>
+            </tr>
+            <tr class="upg">
+              <th class="row-h" scope="row"><span class="lbl-full">Spends its Crumbs</span><span class="lbl-tight">Upg</span></th>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+              <td class="cell pass">✓</td><td class="cell pass">✓</td><td class="cell pass">✓</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="legend">
+        <span><i class="chip cell pass">✓</i> day cleared</span>
+        <span><i class="chip cell fail">✕</i> day lost — three guests left unhappy</span>
+        <span style="color:var(--ink-faint)">Output of <i class="mono">node balance.js</i></span>
+      </div>
+
+      <div class="readout">
+        <div class="read"><b>Days 1–5 never failed</b><span>Not once, in any no-upgrade run. The on-ramp is safe whatever you do with it.</span></div>
+        <div class="read"><b>The wall showed up 5 times out of 5</b><span>Refusing to spend your Crumbs stops working somewhere in days 9–12, every single trial.</span></div>
+        <div class="read"><b>Spending them clears all twelve</b><span>Which is the point: the upgrades aren't decoration, they're the difference between the two halves of this table.</span></div>
+      </div>
+    </div>
+
+    <p class="hand" style="margin-top:22px;max-width:60ch">
+      The same harness caught a bug no amount of reading would have: a hand-tuned
+      difficulty table quietly dropped two fields, the spawn timer went NaN, and
+      exactly one guest arrived per day. The smoke test was only checking that
+      <em>somebody</em> showed up — so it passed.
+    </p>
+  </div>
+</section>
+
+<!-- ========================================================= craft ==== -->
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Why it opens instantly</p>
+      <h2>One file, nothing to install</h2>
+      <p>Phaser was dropped for hand-written Canvas&nbsp;2D. At roughly thirty
+        entities on screen a framework buys very little, and keeping the
+        input&nbsp;→&nbsp;movement&nbsp;→&nbsp;render path short is the whole game —
+        so the build has no dependencies and runs from a local file with nothing
+        installed.</p>
+    </div>
+    <div class="craft">
+      <div class="craft-item">
+        <h3>Same feel on any monitor</h3>
+        <p>Velocity is smoothed against real elapsed time and sub-stepped at a
+          60&nbsp;Hz cap, so a 144&nbsp;Hz screen doesn't quietly change the
+          handling.</p>
+      </div>
+      <div class="craft-item">
+        <h3>You can't get stuck</h3>
+        <p>No collision to snag on, and the sit spots are spaced so you're never in
+          range of two guests at once — an automatic serve is never ambiguous.</p>
+      </div>
+      <div class="craft-item">
+        <h3>Nothing here is a mock-up</h3>
+        <p>Every screenshot on this page is a real frame captured from the build
+          you can open at the top of the page.</p>
+      </div>
+    </div>
+
+    <div class="gaps">
+      <h3>Three things you'll notice, said first</h3>
+      <ul>
+        <li><b>There's no save.</b> Close the tab and the yard resets. Crumbs and
+          the scrapbook live in memory for the session only.</li>
+        <li><b>Guests are not all the same scale.</b> A tight face crop and a
+          full body with tail both render at one height, so a couple of rats read
+          as enormous. Normalising that needs a pose tag per photo — art
+          direction, not a filter — and it isn't done.</li>
+        <li><b>Poppy and Pip are the same rat.</b> Two of the twenty-three
+          photographs are near-identical shots, so a full scrapbook is
+          twenty-three cards and twenty-two faces you'd tell apart.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================== closer ==== -->
+<section class="closer">
+  <div class="wrap">
+    <p class="eyebrow">Ten minutes, no install</p>
+    <h2>The lights come on around day nine.</h2>
+    <p>Days get longer, guests get less patient, and the cheeses you've never
+      seen start showing up with the rats who want them.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="https://claude.ai/code/artifact/cfb129b5-8d99-42ef-9d2c-8fb1f45e440f" target="_blank" rel="noopener">Play Rat Gatherer <span class="arr">→</span></a>
+    </div>
+    <div class="shot rise"><img src="{{IMG:03-yard-dusk}}" width="1600" height="1000"
+      alt="The yard at dusk on day nine: the sky has gone purple, string lights are lit above the fence, five photographed rats wait on the grass and the drawn player rat carries two cheeses."></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-row">
+      <span><b>Rat Gatherer</b> — WASD or arrows to move, Shift to dash, B for the scrapbook.</span>
+      <span class="spacer"><a href="https://claude.ai/code/artifact/cfb129b5-8d99-42ef-9d2c-8fb1f45e440f" target="_blank" rel="noopener">Open the playable build</a></span>
+    </div>
+
+    <details class="notes">
+      <summary>Presenter notes — a three-minute version</summary>
+      <div class="notes-body">
+        <p class="beat">Open the build on screen before you start talking. Let day one run behind you.</p>
+        <ol>
+          <li><b>0:00 — What it is.</b> "Rat Gatherer is a backyard serving game.
+            Twenty-three real rats visit, each wants one specific cheese, and you
+            have one basket and a yard to cross." Point at the screen; the loop
+            explains itself faster than you can.</li>
+          <li><b>0:30 — The hook.</b> "Every guest is a photograph of somebody's
+            actual pet rat. You're the drawing." Let that land — it is the thing
+            they'll remember.</li>
+          <li><b>1:00 — The decision that shows the most.</b> The constant scrapbook
+            card. "Twenty-three crops that won't scale to a common size. A fixed
+            card fixed it — and then I had to take it out of the yard, because a
+            lawn full of frames looks like a pinboard, not a place." Show the
+            scrapbook, then the yard.</li>
+          <li><b>1:45 — Why it's fair.</b> Show the difficulty table. "I didn't guess.
+            A bot plays through the real movement code. Days one to five never fail;
+            the wall shows up in every single no-upgrade run; a bot that spends its
+            Crumbs clears twelve."</li>
+          <li><b>2:30 — The honest bit.</b> "The design document in the repo describes
+            a game with no controls. I disagreed with it, built something else, and
+            left the original in there with a README explaining why." Judges reward
+            this more than a clean story.</li>
+          <li><b>2:50 — Hand over.</b> "It's one HTML file, no install. Play it."</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var els = document.querySelectorAll('.rise');
+  if (!('IntersectionObserver' in window) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    els.forEach(function (el) { el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+  els.forEach(function (el) { io.observe(el); });
+})();
+</script>

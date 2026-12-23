@@ -1,0 +1,29 @@
+<title>Rat Gatherer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Nunito+Sans:wght@600;700;800&family=Caveat:wght@600&display=swap">
+<style>
+  :root { color-scheme: light dark; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: #2A2420;
+    font-family: "Nunito Sans", system-ui, sans-serif;
+  }
+  #stage {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background:
+      radial-gradient(ellipse at 50% 0%, #3B332C 0%, #221E1A 70%);
+  }
+  canvas {
+    display: block;
+    border-radius: 10px;
+    box-shadow: 0 30px 70px -18px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.05);
+    touch-action: none;
+  }
+</style>
+
+<div id="stage"><canvas id="cv" width="960" height="600" tabindex="0"></canvas></div>
+
+<script>/*ASSETS*/</script>
+<script>/*GAME*/</script>
